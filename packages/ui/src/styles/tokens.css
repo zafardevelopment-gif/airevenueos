@@ -1,0 +1,192 @@
+/**
+ * Design tokens as CSS custom properties.
+ *
+ * Mirrors packages/config/src/tokens.ts. Components reference these variables
+ * and never hardcode a hex value — that is what keeps the system coherent when
+ * a token changes.
+ *
+ * See docs/design/01-design-system.md for the reasoning behind each value.
+ */
+
+:root {
+  /* Base palette — brief §13.2, six named values */
+  --deep-slate: #10131a;
+  --bone: #edebe4;
+  --signal-amber: #e3a23c;
+  --circuit-teal: #3fa9a0;
+  --ember-coral: #db6b5b;
+  --steel: #565b66;
+
+  /* Surface elevation ramp, derived from Deep Slate's hue.
+     One background value cannot express card-on-page-on-modal. */
+  --surface-0: #0b0e14;
+  --surface-1: #10131a;
+  --surface-2: #171b24;
+  --surface-3: #1f242f;
+  --surface-4: #2a303c;
+
+  /* Text ramp.
+     The brief assigns Steel to secondary text, but on Deep Slate that is
+     3.4:1 — below WCAG AA. Steel is kept for borders as specified; body text
+     uses a lightened Steel at 8.1:1. */
+  --text-primary: #edebe4;
+  --text-secondary: #a8adb8;
+  --text-tertiary: #6e7480;
+  --text-disabled: #4a4f5a;
+
+  /* Functional tints — 12% fill, 28% border */
+  --amber-tint: rgba(227, 162, 60, 0.12);
+  --amber-tint-border: rgba(227, 162, 60, 0.28);
+  --teal-tint: rgba(63, 169, 160, 0.12);
+  --teal-tint-border: rgba(63, 169, 160, 0.28);
+  --coral-tint: rgba(219, 107, 91, 0.12);
+  --coral-tint-border: rgba(219, 107, 91, 0.28);
+  --steel-tint: rgba(86, 91, 102, 0.16);
+  --steel-tint-border: rgba(86, 91, 102, 0.36);
+
+  /* Hairline dividers — brief specifies 1px Steel rather than drop shadows */
+  --border-hairline: rgba(86, 91, 102, 0.4);
+  --border-strong: rgba(86, 91, 102, 0.65);
+
+  /* Semantic aliases */
+  --action-primary: var(--signal-amber);
+  --action-primary-fg: var(--deep-slate);
+  --success: var(--circuit-teal);
+  --warning: var(--signal-amber);
+  --danger: var(--ember-coral);
+  --focus-ring: var(--signal-amber);
+
+  /* Spacing — 4px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius — 8px default per brief */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Layout */
+  --nav-rail-expanded: 240px;
+  --nav-rail-collapsed: 64px;
+  --header-height: 56px;
+  --ticker-height: 32px;
+  --content-max-width: 1440px;
+
+  /* Elevation is expressed through surface lightness and hairlines.
+     Shadows are reserved for genuinely detached surfaces. */
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  --transition-fast: 120ms cubic-bezier(0.2, 0, 0.38, 0.9);
+  --transition-base: 200ms cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 21px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Numbers must not jitter when a live value updates — a ticking call timer
+   that shifts width on every frame reads as broken. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   Focus
+
+   Every interactive element gets a visible ring. `:focus-visible` keeps it off
+   for mouse users while guaranteeing it for keyboard users.
+   --------------------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------------------------------------------------------------------------
+   Motion
+
+   One orchestrated micro-interaction per key moment. `pulse-live` runs only on
+   states where work is actually happening, so motion on screen always carries
+   meaning.
+   --------------------------------------------------------------------------- */
+
+@keyframes pulse-live {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+    opacity: 0.85;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    opacity: 1;
+  }
+}
+
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/**
+ * Reduced motion does not merely remove animation — it substitutes a static
+ * indicator, so the information the motion carried survives.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* The pulse carried "this employee is working right now". With animation
+     off, a ring substitutes for it so the live state stays distinguishable
+     from idle at a glance. */
+  .status-dot[data-pulse] {
+    box-shadow: 0 0 0 2px currentColor;
+    opacity: 1;
+  }
+
+  /* The ticker stops scrolling and becomes a static list (see OpsTicker). */
+  .ops-ticker__track {
+    animation: none !important;
+    transform: none !important;
+  }
+}

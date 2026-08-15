@@ -1,0 +1,28 @@
+FROM node:20-slim AS base
+RUN corepack enable
+WORKDIR /app
+
+FROM base AS deps
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY packages/config/package.json packages/config/
+COPY packages/core/package.json packages/core/
+COPY packages/db/package.json packages/db/
+COPY packages/providers/package.json packages/providers/
+COPY apps/media/package.json apps/media/
+RUN pnpm install --frozen-lockfile --filter @arvo/media...
+
+FROM base AS build
+COPY --from=deps /app /app
+COPY packages packages
+COPY apps/media apps/media
+RUN pnpm --filter @arvo/media build
+
+FROM node:20-slim AS runtime
+WORKDIR /app
+COPY --from=build /app/node_modules node_modules
+COPY --from=build /app/packages packages
+COPY --from=build /app/apps/media/dist apps/media/dist
+COPY --from=build /app/apps/media/package.json apps/media/
+ENV NODE_ENV=production
+EXPOSE 8080
+CMD ["node", "apps/media/dist/index.js"]

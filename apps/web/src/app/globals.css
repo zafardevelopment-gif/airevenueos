@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import '@arvo/ui/styles.css';
+
+/**
+ * Tailwind v4 theme bridge.
+ *
+ * Maps the design tokens onto Tailwind's scale so utilities like
+ * `bg-surface-2` and `text-secondary` resolve to the same custom properties
+ * the components use. One source of truth, two access paths.
+ */
+@theme inline {
+  --color-deep-slate: var(--deep-slate);
+  --color-bone: var(--bone);
+  --color-signal-amber: var(--signal-amber);
+  --color-circuit-teal: var(--circuit-teal);
+  --color-ember-coral: var(--ember-coral);
+  --color-steel: var(--steel);
+
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+
+  --radius-md: 8px;
+}
+
+/* Screen-reader-only text that becomes visible when focused — used by the
+   skip links, which are useless if a keyboard user cannot see them land. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.focus\:not-sr-only:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}

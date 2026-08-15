@@ -1,0 +1,13 @@
+{
+  "name": "@arvo/testing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:rls": "vitest run src/rls-isolation.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "@supabase/supabase-js": "^2.47.10" },
+  "devDependencies": { "vitest": "^2.1.8" }
+}

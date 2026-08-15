@@ -1,0 +1,68 @@
+project_id = "ai-revenue-os"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+# Off locally so signup returns a session immediately and provisioning can run
+# inline. Production keeps this ON — the /auth/callback route handles the
+# post-verification provisioning path.
+enable_confirmations = false
+# NIST 800-63B: length over composition rules.
+max_frequency = "1s"
+
+[auth.email.template.confirmation]
+subject = "Confirm your AI Revenue OS account"
+
+# Phase 1 is email + password only, per the brief. These are architected for
+# but deliberately not enabled.
+[auth.external.google]
+enabled = false
+
+[auth.external.azure]
+enabled = false
+
+# ---------------------------------------------------------------------------
+# The hook that makes RLS work.
+#
+# Injects tenant_id, user_role and is_platform_admin into every JWT. Without
+# it, app.current_tenant_id() returns null and every tenant-scoped policy
+# denies access — the app renders empty for everyone.
+# ---------------------------------------------------------------------------
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/app/custom_access_token_hook"
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[analytics]
+enabled = false

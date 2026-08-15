@@ -1,0 +1,27 @@
+{
+  "name": "@arvo/media",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@arvo/config": "workspace:*",
+    "@arvo/core": "workspace:*",
+    "@arvo/db": "workspace:*",
+    "@arvo/providers": "workspace:*",
+    "@supabase/supabase-js": "^2.47.10",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

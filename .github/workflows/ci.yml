@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, lint, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      # Only @arvo/core's suite — @arvo/testing's `test` script is the RLS
+      # isolation suite, which needs a live Supabase instance (see the
+      # rls-isolation job below) and would fail here for lack of env vars,
+      # not for a real regression.
+      - run: pnpm --filter @arvo/core test
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+
+  # -------------------------------------------------------------------------
+  # Dependency vulnerability scan — Phase 9 hardening (docs/hardening/security-audit.md).
+  # Non-blocking for now: `pnpm audit` on a young monorepo tends to surface
+  # transitive advisories with no available fix, which would make this gate
+  # noisy rather than useful until a triage process exists for accepting them.
+  # -------------------------------------------------------------------------
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level=high
+
+  # -------------------------------------------------------------------------
+  # The gate that matters.
+  #
+  # This job runs the migrations against a real Postgres and asserts that one
+  # tenant cannot reach another's data. It is required to merge. If it is ever
+  # made optional, tenant isolation stops being a guarantee and becomes a hope.
+  # -------------------------------------------------------------------------
+  rls-isolation:
+    name: Tenant isolation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - run: pnpm install --frozen-lockfile
+
+      # `db start` applies every migration, including 0006_rls_assertion, which
+      # fails the run if any table in `public` lacks RLS.
+      - name: Start Supabase and apply migrations
+        run: supabase start
+
+      - name: Export local keys
+        run: |
+          echo "SUPABASE_URL=$(supabase status -o env | grep API_URL | cut -d= -f2- | tr -d '\"')" >> $GITHUB_ENV
+          echo "SUPABASE_ANON_KEY=$(supabase status -o env | grep ANON_KEY | cut -d= -f2- | tr -d '\"')" >> $GITHUB_ENV
+          echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o env | grep SERVICE_ROLE_KEY | cut -d= -f2- | tr -d '\"')" >> $GITHUB_ENV
+
+      - name: Run isolation suite
+        run: pnpm test:rls
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop

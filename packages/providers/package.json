@@ -1,0 +1,13 @@
+{
+  "name": "@arvo/providers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./llm": "./src/llm/types.ts"
+  },
+  "scripts": { "typecheck": "tsc --noEmit", "lint": "eslint src" },
+  "dependencies": { "openai": "^4.77.0", "ws": "^8.18.0" },
+  "devDependencies": { "@types/ws": "^8.5.13" }
+}
