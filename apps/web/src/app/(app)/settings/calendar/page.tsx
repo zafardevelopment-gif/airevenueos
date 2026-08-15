@@ -100,7 +100,7 @@ export default async function CalendarSettingsPage({
    * would make an unrelated misconfiguration elsewhere throw on this page.
    */
   // eslint-disable-next-line no-restricted-properties
-  // eslint-disable-next-line no-restricted-properties`n  const configured = Boolean(
+  const configured = Boolean(
     // eslint-disable-next-line no-restricted-properties
     process.env.GOOGLE_OAUTH_CLIENT_ID && process.env.GOOGLE_OAUTH_CLIENT_SECRET,
   );
