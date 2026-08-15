@@ -99,7 +99,9 @@ export default async function CalendarSettingsPage({
    * "is the feature available" check, and touching the validated env accessor
    * would make an unrelated misconfiguration elsewhere throw on this page.
    */
-  const configured = Boolean(
+  // eslint-disable-next-line no-restricted-properties
+  // eslint-disable-next-line no-restricted-properties`n  const configured = Boolean(
+    // eslint-disable-next-line no-restricted-properties
     process.env.GOOGLE_OAUTH_CLIENT_ID && process.env.GOOGLE_OAUTH_CLIENT_SECRET,
   );
 

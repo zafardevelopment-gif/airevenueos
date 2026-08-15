@@ -51,7 +51,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 
   response.cookies.set(OAUTH_STATE_COOKIE, cookieValue, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: process.env.NODE_ENV === 'production', // eslint-disable-line no-restricted-properties
     /*
      * `lax`, not `strict`: the cookie must survive Google's top-level redirect
      * back to us. `strict` would withhold it on that cross-site navigation and

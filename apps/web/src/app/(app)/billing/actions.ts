@@ -170,7 +170,7 @@ export async function startCheckout(formData: FormData): Promise<Result<Checkout
     if (!data || !data.is_active) {
       return err(appError('NOT_FOUND', 'That plan is no longer available.'));
     }
-    targetPlan = data as PlanRow;
+    targetPlan = data;
   } else {
     const current = subscription.plan as unknown as PlanRow | null;
     if (!current) return err(appError('INTERNAL', 'Your plan could not be loaded.'));
